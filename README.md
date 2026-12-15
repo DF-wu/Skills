@@ -3,8 +3,8 @@
 df skills in AI era.
 
 Agent Skills for AI coding agents (Claude Code, Codex, Gemini CLI, and friends).
-Each skill directory is **both the skill and the source code of the tool it
-documents** — the `SKILL.md` an agent loads sits next to the Go/Python/Node
+Most skill directories contain **both the skill and the source code of the tool they
+document** — the `SKILL.md` an agent loads sits next to the Go/Python/Node
 implementation that actually does the work.
 
 ## Skills
@@ -19,6 +19,7 @@ implementation that actually does the work.
 | [`hackmd-browser-crud`](skills/hackmd-browser-crud/) | Manages HackMD notes via a cookie-backed browser session, avoiding the metered public API. | `scripts/hackmd-web-cli` |
 | [`vits-tts-hf2api`](skills/vits-tts-hf2api/) | VITS Chinese/Japanese anime + game character TTS (804 voices — Genshin, Honkai Impact 3rd, Uma Musume, plus seiyuu lookup). | Go CLI + Python lib |
 | [`qwen3-asr-tts-hf2api`](skills/qwen3-asr-tts-hf2api/) | Qwen3 TTS and ASR through HuggingFace Spaces. | Python lib |
+| [`fish-audio-free-api`](#optional-private-skill) | Requires access to the private `DF-wu/df-voice-lab` repository. | Git submodule |
 | [`zhenhuan-elegant-chinese`](skills/zhenhuan-elegant-chinese/) | Generates understated, elegant Traditional Chinese prose in the register of 《甄嬛傳》. | Prompt-only |
 
 ## Layout
@@ -65,6 +66,42 @@ same skills directory (then configure with `scripts/ncloud config init --url ...
 ```bash
 npx skills add DF-wu/Skills -s nextcloud-use -s filehost -g -a '*' -y
 ```
+
+### Optional private skill
+
+A normal clone of Skills works with public access. To use
+`skills/fish-audio-free-api/`, authenticate Git to GitHub with an account that
+can read `DF-wu/df-voice-lab`, then run this from the Skills checkout root:
+
+```sh
+./pull-skills
+```
+
+Run the same command after cloning and whenever you want updates. It fast-forwards
+the Skills branch and then checks out the latest `master` of the private
+submodule, even when Skills is already up to date. Git uses a shallow clone for
+the initial submodule checkout by default.
+
+The skill path is a relative symlink into `.vendor/df-voice-lab`. It resolves
+after the submodule is populated and requires a filesystem and Git checkout
+that support symlinks.
+
+The Skills CLI skips symlinked directories during repository-wide discovery.
+After `./pull-skills`, pass the skill path directly:
+
+```sh
+npx skills add ./skills/fish-audio-free-api
+```
+
+Reinstall copied skills after pulling to refresh them, or symlink the checkout's
+skill directory into your agent's skills directory for live updates.
+
+A plain `git pull` updates Skills and its recorded submodule commit. To
+check out that pinned revision, run
+`git submodule update --init --checkout -- .vendor/df-voice-lab`.
+The helper uses `--remote` to follow private `master`. When that revision
+differs from the pin, expect `git status` in Skills to show the submodule as
+modified with new commits.
 
 ## Building the tools
 

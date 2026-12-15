@@ -1,0 +1,5 @@
+[submodule ".vendor/df-voice-lab"]
+	path = .vendor/df-voice-lab
+	url = https://github.com/DF-wu/df-voice-lab.git
+	branch = master
+	shallow = true

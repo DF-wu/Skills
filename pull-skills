@@ -1,0 +1,3 @@
+#!/bin/sh
+git pull --ff-only --no-recurse-submodules &&
+    git submodule update --init --remote --checkout -- .vendor/df-voice-lab

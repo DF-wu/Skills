@@ -28,10 +28,9 @@ Prompt-only skills carry just `SKILL.md` plus `references/`.
 
 ## Current active skills
 
-As of 2026-10-06, the active skill directories are:
-
 - `skills/df-meta-mcp/`
 - `skills/filehost/`
+- `skills/fish-audio-free-api/` (private submodule via symlink, see the [checkout instructions](../README.md#optional-private-skill))
 - `skills/hackmd-browser-crud/`
 - `skills/new-api-manage/`
 - `skills/nextcloud-use/`
