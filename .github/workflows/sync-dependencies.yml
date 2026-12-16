@@ -1,0 +1,51 @@
+name: Sync dependencies
+
+on:
+  schedule:
+    # Sunday 03:17 in Asia/Taipei
+    - cron: '17 19 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependency-sync-master
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'DF-wu/Skills' && github.ref == 'refs/heads/master' &&
+      (github.event_name == 'schedule' || github.event.repository.default_branch == 'master')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out trusted master revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: false
+
+      - name: Stage reviewed exports and gitlinks
+        env:
+          FISH_SOURCE_REPOSITORY: ${{ secrets.FISH_SOURCE_REPOSITORY }}
+          VOICE_LAB_DEPLOY_KEY: ${{ secrets.VOICE_LAB_DEPLOY_KEY }}
+        run: python3 -I dependencies/sync.py
+
+      - name: Commit changes and fast-forward master
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        shell: bash
+        run: |
+          if git diff --cached --quiet --ignore-submodules=none; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              -c core.hooksPath=/dev/null commit --quiet -m 'chore(dependencies): sync upstream sources'
+          git -c core.hooksPath=/dev/null -c http.followRedirects=false -c credential.helper= \
+              -c 'credential.helper=!f() { if [ "$1" = get ]; then printf "username=x-access-token\npassword=%s\n" "$GH_TOKEN"; fi; }; f' \
+              push --quiet https://github.com/DF-wu/Skills.git HEAD:refs/heads/master

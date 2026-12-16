@@ -30,7 +30,7 @@ Prompt-only skills carry just `SKILL.md` plus `references/`.
 
 - `skills/df-meta-mcp/`
 - `skills/filehost/`
-- `skills/fish-audio-free-api/` (private submodule via symlink, see the [checkout instructions](../README.md#optional-private-skill))
+- `skills/fish-audio-free-api/`
 - `skills/hackmd-browser-crud/`
 - `skills/new-api-manage/`
 - `skills/nextcloud-use/`
@@ -39,11 +39,24 @@ Prompt-only skills carry just `SKILL.md` plus `references/`.
 - `skills/web-reverse-engineering/`
 - `skills/zhenhuan-elegant-chinese/`
 
+## Imported skills
+
+Install Fish Audio with `npx skills add DF-wu/Skills -s fish-audio-free-api`.
+The files are included in a standard clone or pull. If you used the old
+submodule setup, preserve your old checkout and its Git metadata, then use a
+fresh clone for the public skill. [Install and migration](../README.md#fish-audio)
+
+Make edits to imported skills in their upstream sources. Sync overwrites the
+managed files according to the manifest. It runs Sundays at 03:17 Asia/Taipei
+(Saturdays at 19:17 UTC) and supports manual runs on `master`. The maintainer
+guide covers remote and submodule examples, credential scope, and recovery.
+[Dependency sync](../dependencies/README.md)
+
 ## Migration note
 
 These skills were migrated from `DF-wu/TreasureBox` (`SKILLS/`) on 2026-08-19 with
 full commit history preserved via `git subtree split`. Tool source for the two
-`hf2api` skills was consolidated in from the private `DF-wu/hf2api` repository.
+`hf2api` skills was consolidated from a separate upstream repository.
 
 The deprecated `qwen3-hf2api` and `vits-hf2api` directory names were previously
 retired in favor of the canonical `qwen3-asr-tts-hf2api` and `vits-tts-hf2api`.

@@ -1,0 +1,10 @@
+[[sources]]
+kind = "remote"
+repo_env = "FISH_SOURCE_REPOSITORY"
+branch = "master"
+
+[sources.export]
+skill = "fish-audio-free-api"
+source_dir = "skills/fish-audio-free-api"
+files = ["SKILL.md", "scripts/speak.py", "scripts/test_speak.py", "references/emotion-direction.md"]
+transform = "fish-env"
