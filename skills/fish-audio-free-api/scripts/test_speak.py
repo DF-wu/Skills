@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import socket
 import ssl
+import struct
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -46,6 +47,12 @@ def wav_bytes(frames=b"\x01\x00\x02\x00"):
         audio.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
         audio.writeframes(frames)
     return wav.getvalue()
+
+
+def streaming_wav(frames=b"\x01\x00\x02\x00", metadata=b""):
+    data = wav_bytes(frames)
+    marker = b"\xff" * 4
+    return data[:4] + marker + data[8:36] + metadata + b"data" + marker + frames
 
 
 class SpeakTest(unittest.TestCase):
@@ -165,6 +172,53 @@ class SpeakTest(unittest.TestCase):
         })
         self.assertEqual(self.output.read_bytes(), data)
         self.assertCountEqual(self.output.parent.iterdir(), [script, self.output])
+
+    def test_streamed_pcm_is_preserved_and_only_lengths_change(self):
+        self.env["FISH_API_KEY"] = DUMMY_KEY
+        frames = bytes(range(256)) * 300
+        for metadata in (b"", b"JUNK\x03\x00\x00\x00abc\x00"):
+            with self.subTest(metadata=metadata):
+                data = streaming_wav(frames, metadata)
+                if metadata:
+                    framed = f"{len(data):x}\r\n".encode() + data + b"\r\n0\r\n\r\n"
+                    self.respond(200, framed, "Transfer-Encoding: chunked\r\n")
+                else:
+                    self.respond(200, data)
+                self.run_send("--voice", "kanna", "--text", "Line.")
+                expected = bytearray(data)
+                struct.pack_into("<I", expected, 4, len(data) - 8)
+                struct.pack_into("<I", expected, 40 + len(metadata), len(frames))
+                self.assertEqual(self.output.read_bytes(), expected)
+                with wave.open(str(self.output), "rb") as audio:
+                    self.assertEqual(audio.getnframes(), len(frames) // 2)
+                    self.assertEqual(audio.readframes(audio.getnframes()), frames)
+                self.output.unlink()
+                self.assertEqual(list(self.output.parent.iterdir()), [])
+
+    def test_streaming_markers_never_excuse_incomplete_http(self):
+        data = streaming_wav()
+        self.assert_audio_failure(data, f"Content-Length: {len(data) + 2}\r\n")
+        chunk = f"{len(data):x}\r\n".encode() + data + b"\r\n"
+        self.assert_audio_failure(chunk, "Transfer-Encoding: chunked\r\n")
+
+    def test_malformed_wav_is_not_repaired(self):
+        data = streaming_wav()
+        ordinary = wav_bytes()
+        for body in (
+            streaming_wav(b""), data[:-1], data[:42], wav_bytes(b"abc"),
+            b"RIFX" + data[4:], data[:8] + b"NOPE" + data[12:],
+            data[:12] + b"junk" + data[16:], data[:36] + b"junk" + data[40:],
+            data[:20] + b"\x03\x00" + data[22:],  # floating point
+            data[:24] + bytes(4) + data[28:],  # zero sample rate
+            data[:32] + b"\x04\x00" + data[34:],  # inconsistent block alignment
+            data[:8] + ordinary[8:], ordinary[:8] + data[8:],
+            ordinary[:4] + struct.pack("<I", len(ordinary)) + ordinary[8:],
+            ordinary[:40] + struct.pack("<I", 6) + ordinary[44:],
+            ordinary[:40] + struct.pack("<I", 2) + ordinary[44:],
+            data[:16] + struct.pack("<I", 1024) + data[20:],
+        ):
+            with self.subTest(body=body):
+                self.assert_audio_failure(body)
 
     def test_openapi_missing_changed_or_ambiguous_blocks_post(self):
         changed_model = {
@@ -313,7 +367,6 @@ class SpeakTest(unittest.TestCase):
         self.assertEqual(list(self.output.parent.iterdir()), [])
 
     def test_invalid_empty_or_incomplete_audio_is_never_published(self):
-        self.env["FISH_API_KEY"] = DUMMY_KEY
         data = wav_bytes()
         for body, headers in (
             (b"", None),
@@ -323,10 +376,15 @@ class SpeakTest(unittest.TestCase):
             (data[:-2], None),
         ):
             with self.subTest(body=body):
-                self.respond(200, body, headers)
-                with self.assertRaises(SystemExit):
-                    self.run_send("--voice", "kanna", "--text", "Line.")
-                self.assertEqual(list(self.output.parent.iterdir()), [])
+                self.assert_audio_failure(body, headers)
+
+    def assert_audio_failure(self, body, headers=None):
+        self.env["FISH_API_KEY"] = DUMMY_KEY
+        self.respond(200, body, headers)
+        with self.assertRaises(SystemExit) as raised:
+            self.run_send("--voice", "kanna", "--text", "Line.")
+        self.assertEqual(raised.exception.code, 1)
+        self.assertEqual(list(self.output.parent.iterdir()), [])
         self.assertNotIn(DUMMY_KEY, self.stderr.getvalue())
 
     def test_existing_output_or_symlink_stops_before_request(self):
@@ -346,7 +404,7 @@ class SpeakTest(unittest.TestCase):
 
     def test_file_created_during_request_is_preserved(self):
         self.env["FISH_API_KEY"] = DUMMY_KEY
-        self.respond(200, wav_bytes())
+        self.respond(200, streaming_wav())
         makefile = self.wire.makefile.return_value
 
         def create_output(*args, **kwargs):
