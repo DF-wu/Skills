@@ -22,6 +22,11 @@ DOCS_HOST = "docs.fish.audio"
 OPENAPI_PATH = "/api-reference/openapi.json"
 PRICING_PATH = "/developer-guide/models-pricing/pricing-and-rate-limits.md"
 MAX_DOC_BYTES = 4 * 1024 * 1024
+# Fish streams a canonical mono 44.1 kHz PCM16 header with these exact lengths.
+FISH_STREAM_HEADER = struct.pack(
+    "<4sI8sIHHIIHH4sI", b"RIFF", 0xFFFFFF24, b"WAVEfmt ", 16,
+    1, 1, 44100, 88200, 2, 16, b"data", 0xFFFFFF00,
+)
 VOICES = {
     "natsume": "23d37feb258f4235a2282e8bd280cf4d",
     "kanna": "837b4699a18b41e49d0418c26e406893",
@@ -200,10 +205,19 @@ def finish_wav(file):
     except (EOFError, RuntimeError, wave.Error, struct.error):
         raise invalid from None
 
-    file.seek(4)
-    riff_size = int.from_bytes(file.read(4), "little")
-    streaming = riff_size == 0xFFFFFFFF
-    if end - 8 >= 0xFFFFFFFF or (not streaming and riff_size != end - 8):
+    file.seek(0)
+    header = file.read(len(FISH_STREAM_HEADER))
+    if header == FISH_STREAM_HEADER:
+        size = end - len(header)
+        if not size or size % frame_size or end - 8 > 0xFFFFFFFF:
+            raise invalid
+        file.seek(4)
+        file.write(struct.pack("<I", end - 8))
+        file.seek(len(header) - 4)
+        file.write(struct.pack("<I", size))
+        return
+
+    if int.from_bytes(header[4:8], "little") != end - 8:
         raise invalid
 
     # wave rounds partial frames down and ignores the PCM byte rate and alignment.
@@ -222,22 +236,11 @@ def finish_wav(file):
             if not rate or align != frame_size or byte_rate != rate * frame_size:
                 raise invalid
         elif chunk == b"data":
-            if start != data_start or streaming != (size == 0xFFFFFFFF):
-                raise invalid
-            # Only paired unknown lengths designate PCM running to EOF.
-            if streaming:
-                size = end - start
-            if not size or size % frame_size:
+            if start != data_start or not size or size % frame_size:
                 raise invalid
         if start + size > end:
             raise invalid
         file.seek(start + size + size % 2)
-
-    if streaming:
-        file.seek(4)
-        file.write(struct.pack("<I", end - 8))
-        file.seek(data_start - 4)
-        file.write(struct.pack("<I", end - data_start))
 
 
 def save_wav(payload, output):

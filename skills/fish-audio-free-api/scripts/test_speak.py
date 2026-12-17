@@ -49,10 +49,11 @@ def wav_bytes(frames=b"\x01\x00\x02\x00"):
     return wav.getvalue()
 
 
-def streaming_wav(frames=b"\x01\x00\x02\x00", metadata=b""):
-    data = wav_bytes(frames)
-    marker = b"\xff" * 4
-    return data[:4] + marker + data[8:36] + metadata + b"data" + marker + frames
+def streaming_wav(frames=b"\x01\x00\x02\x00"):
+    data = bytearray(wav_bytes(frames))
+    data[4:8] = b"\x24\xff\xff\xff"
+    data[40:44] = b"\x00\xff\xff\xff"
+    return bytes(data)
 
 
 class SpeakTest(unittest.TestCase):
@@ -176,24 +177,42 @@ class SpeakTest(unittest.TestCase):
     def test_streamed_pcm_is_preserved_and_only_lengths_change(self):
         self.env["FISH_API_KEY"] = DUMMY_KEY
         frames = bytes(range(256)) * 300
-        for metadata in (b"", b"JUNK\x03\x00\x00\x00abc\x00"):
-            with self.subTest(metadata=metadata):
-                data = streaming_wav(frames, metadata)
-                if metadata:
+        data = streaming_wav(frames)
+        for chunked in (False, True):
+            with self.subTest(chunked=chunked):
+                if chunked:
                     framed = f"{len(data):x}\r\n".encode() + data + b"\r\n0\r\n\r\n"
                     self.respond(200, framed, "Transfer-Encoding: chunked\r\n")
                 else:
                     self.respond(200, data)
                 self.run_send("--voice", "kanna", "--text", "Line.")
-                expected = bytearray(data)
-                struct.pack_into("<I", expected, 4, len(data) - 8)
-                struct.pack_into("<I", expected, 40 + len(metadata), len(frames))
-                self.assertEqual(self.output.read_bytes(), expected)
+                self.assertEqual(self.output.read_bytes(), wav_bytes(frames))
                 with wave.open(str(self.output), "rb") as audio:
                     self.assertEqual(audio.getnframes(), len(frames) // 2)
                     self.assertEqual(audio.readframes(audio.getnframes()), frames)
                 self.output.unlink()
                 self.assertEqual(list(self.output.parent.iterdir()), [])
+
+    def test_only_observed_fish_header_is_repaired(self):
+        data = streaming_wav()
+        for body in (
+            data[:4] + b"\xff" * 4 + data[8:40] + b"\xff" * 4 + data[44:],
+            data[:4] + struct.pack("<I", 0xFFFFFF22) + data[8:40]
+            + struct.pack("<I", 0xFFFFFEFE) + data[44:],
+            data[:24] + struct.pack("<II", 48000, 96000) + data[32:],
+            data[:36] + b"JUNK\x00\x00\x00\x00" + data[36:],
+        ):
+            with self.subTest(body=body):
+                self.assert_audio_failure(body)
+
+    def test_ordinary_wav_preserves_padded_metadata(self):
+        self.env["FISH_API_KEY"] = DUMMY_KEY
+        data = bytearray(wav_bytes())
+        data[36:36] = b"JUNK\x03\x00\x00\x00abc\x00"
+        struct.pack_into("<I", data, 4, len(data) - 8)
+        self.respond(200, bytes(data))
+        self.run_send("--voice", "kanna", "--text", "Line.")
+        self.assertEqual(self.output.read_bytes(), data)
 
     def test_streaming_markers_never_excuse_incomplete_http(self):
         data = streaming_wav()
