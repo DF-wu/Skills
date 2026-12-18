@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import ssl
+import struct
 import sys
 import tempfile
 import wave
@@ -21,6 +22,11 @@ DOCS_HOST = "docs.fish.audio"
 OPENAPI_PATH = "/api-reference/openapi.json"
 PRICING_PATH = "/developer-guide/models-pricing/pricing-and-rate-limits.md"
 MAX_DOC_BYTES = 4 * 1024 * 1024
+# Fish streams a canonical mono 44.1 kHz PCM16 header with these exact lengths.
+FISH_STREAM_HEADER = struct.pack(
+    "<4sI8sIHHIIHH4sI", b"RIFF", 0xFFFFFF24, b"WAVEfmt ", 16,
+    1, 1, 44100, 88200, 2, 16, b"data", 0xFFFFFF00,
+)
 VOICES = {
     "natsume": "23d37feb258f4235a2282e8bd280cf4d",
     "kanna": "837b4699a18b41e49d0418c26e406893",
@@ -186,6 +192,57 @@ def receive_wav(payload, key, destination):
         connection.close()
 
 
+def finish_wav(file):
+    """Validate the completed download and finalize unknown PCM lengths in place."""
+    end = file.tell()
+    file.seek(0)
+    invalid = TTSError("Fish Audio returned an invalid or incomplete WAV.")
+    try:
+        with wave.open(file, "rb") as audio:
+            frame_size = audio.getnchannels() * audio.getsampwidth()
+            rate = audio.getframerate()
+            data_start = file.tell()
+    except (EOFError, RuntimeError, wave.Error, struct.error):
+        raise invalid from None
+
+    file.seek(0)
+    header = file.read(len(FISH_STREAM_HEADER))
+    if header == FISH_STREAM_HEADER:
+        size = end - len(header)
+        if not size or size % frame_size or end - 8 > 0xFFFFFFFF:
+            raise invalid
+        file.seek(4)
+        file.write(struct.pack("<I", end - 8))
+        file.seek(len(header) - 4)
+        file.write(struct.pack("<I", size))
+        return
+
+    if int.from_bytes(header[4:8], "little") != end - 8:
+        raise invalid
+
+    # wave rounds partial frames down and ignores the PCM byte rate and alignment.
+    # Walk chunk boundaries so metadata and padding never count as samples.
+    file.seek(12)
+    while file.tell() < end:
+        if end - file.tell() < 8:
+            raise invalid
+        chunk, size = struct.unpack("<4sI", file.read(8))
+        start = file.tell()
+        if chunk == b"fmt ":
+            if size < 16 or start + size > data_start:
+                raise invalid
+            file.seek(start + 8)
+            byte_rate, align = struct.unpack("<IH", file.read(6))
+            if not rate or align != frame_size or byte_rate != rate * frame_size:
+                raise invalid
+        elif chunk == b"data":
+            if start != data_start or not size or size % frame_size:
+                raise invalid
+        if start + size > end:
+            raise invalid
+        file.seek(start + size + size % 2)
+
+
 def save_wav(payload, output):
     if os.path.lexists(output):
         raise TTSError("Output already exists. Choose a new path.")
@@ -201,17 +258,7 @@ def save_wav(payload, output):
             temporary_path = Path(temporary.name)
             verify_free_tier()
             receive_wav(payload, key, temporary)
-            temporary.flush()
-            temporary.seek(0)
-            try:
-                with wave.open(temporary, "rb") as audio:
-                    if not audio.getnframes():
-                        raise TTSError("Fish Audio returned a WAV with no audio frames.")
-                    audio.setpos(audio.getnframes() - 1)
-                    if len(audio.readframes(1)) != audio.getnchannels() * audio.getsampwidth():
-                        raise TTSError("Fish Audio returned an incomplete WAV.")
-            except (EOFError, wave.Error):
-                raise TTSError("Fish Audio returned an invalid WAV.") from None
+            finish_wav(temporary)
 
         # Publish atomically without replacing a file or symlink created concurrently.
         os.link(temporary_path, output)

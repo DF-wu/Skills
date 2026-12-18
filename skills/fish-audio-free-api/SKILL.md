@@ -43,4 +43,6 @@ python3 scripts/speak.py --voice natsume --lang ja --text-file line-ja.txt \
   --send --confirm-free-terms -o natsume-ja.wav
 ```
 
+For Fish Audio’s 44-byte mono 44.1 kHz PCM16 header with RIFF size `0xffffff24` and data size `0xffffff00`, the CLI fills in the two lengths after the download completes. It preserves the samples and rejects short transfers, incomplete frames and inconsistent declared lengths. If validation fails, no output file is published.
+
 HTTP 錯誤只顯示狀態碼，發生重新導向、限流或其他失敗時即停止。遇到 `401`／`403`，請由操作者確認金鑰與語音權限。遇到 `402`／`429`，先複查免費條款與用量。文件範例皆可離線預覽，兩角存取權、口音和演出效果仍待實際試聽。 [疑難排解](references/emotion-direction.md#疑難排解)
