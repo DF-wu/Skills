@@ -17,6 +17,10 @@ GITHUB_HOST_KEY = (
     "github.com ssh-ed25519 "
     "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
 )
+PRIVATE_KEYS = {
+    "FISH_SOURCE_REPOSITORY": "VOICE_LAB_DEPLOY_KEY",
+    "HACKMD_SOURCE_REPOSITORY": "HACKMD_DEPLOY_KEY",
+}
 REPOSITORY = r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+"
 NAME = r"[a-z0-9][a-z0-9-]*"
 FILE = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
@@ -73,24 +77,32 @@ def valid_repo(value):
     )
 
 
-def load_sources(root, private_repo):
+def load_sources(root, env):
     manifest = tomllib.loads((root / "dependencies/sources.toml").read_text(encoding="utf-8"))
     sources = manifest["sources"]
     targets = set()
+    used_repos = set()
     for source in sources:
         kind = source["kind"]
         git(root, "check-ref-format", "refs/heads/" + source["branch"])
+        if "repo_env" in source:
+            name = source["repo_env"]
+            if name not in PRIVATE_KEYS or "repo" in source:
+                raise SyncError("Invalid private repository declaration.")
+            repo = env.get(name, "")
+            if not valid_repo(repo) or repo.casefold() in used_repos:
+                raise SyncError("Missing, invalid or duplicate private repository.")
+            if not env.get(PRIVATE_KEYS[name], "").strip():
+                raise SyncError("The read-only deploy key is missing.")
+            used_repos.add(repo.casefold())
         if kind == "remote":
             if ("repo" in source) == ("repo_env" in source) or "export" not in source:
                 raise SyncError("A remote source requires one repository and an export.")
-            if "repo_env" in source and source["repo_env"] != "FISH_SOURCE_REPOSITORY":
-                raise SyncError("Unknown private repository variable.")
-            repo = private_repo if "repo_env" in source else source["repo"]
-            if not valid_repo(repo):
+            if "repo" in source and not valid_repo(source["repo"]):
                 raise SyncError("A source repository is missing or invalid.")
         elif kind == "submodule":
             path = source["path"]
-            if not re.fullmatch("dependencies/" + NAME, path) or path in targets:
+            if not re.fullmatch("dependencies/(?:modules/)?" + NAME, path) or path in targets:
                 raise SyncError("Invalid or duplicate submodule path.")
             targets.add(path)
         else:
@@ -104,11 +116,9 @@ def load_sources(root, private_repo):
                     or not isinstance(files, list) or "SKILL.md" not in files
                     or not all(safe_path(file) for file in files)
                     or len({file.casefold() for file in files}) != len(files)
-                    or export.get("transform") not in (None, "fish-env")):
+                    or export.get("transform") not in (None, "fish-env", "hackmd-docs")):
                 raise SyncError("Invalid export declaration.")
             targets.add("skills/" + skill)
-    if sum("repo_env" in source for source in sources) > 1:
-        raise SyncError("The deploy key is scoped to one source.")
     return sources
 
 
@@ -154,9 +164,8 @@ def fish_credentials(text):
     return section + marker + steps[:step.start()] + replacement + steps[step.end():]
 
 
-def export_skill(source_git, revision, export, private_repo):
+def export_skill(source_git, revision, export, private_names):
     files = {}
-    private_name = private_repo.rsplit("/", 1)[-1].casefold()
     for file in export["files"]:
         path = (Path(export["source_dir"]) / file).as_posix()
         entry = source_git("ls-tree", "-z", revision, "--", path)
@@ -169,9 +178,15 @@ def export_skill(source_git, revision, export, private_repo):
         text = source_git("cat-file", "blob", oid).decode("utf-8")
         if file == "SKILL.md" and export.get("transform") == "fish-env":
             text = fish_credentials(text)
+        if export.get("transform") == "hackmd-docs":
+            if file == "docs/backup.md":
+                text = text.replace("/path/to/private/restore.md", "/path/to/secure/restore.md")
+            elif file == "docs/compatibility.md":
+                text = re.sub(r"基準為原專案 `[0-9a-f]{7,40}`、", "基準為", text, count=1)
+                text = re.sub(r"`/[A-Za-z0-9_-]{22}`", "`/NOTE_ID`", text)
         scan = unicodedata.normalize("NFKC", file + "\n" + text)
         if ("\0" in text or PRIVATE_CONTENT.search(scan)
-                or (private_name and private_name in scan.casefold())):
+                or any(name in scan.casefold() for name in private_names)):
             raise SyncError("An export failed screening. Review the source privately.")
         files[file] = (mode, text.encode("utf-8"))
     return files
@@ -208,7 +223,7 @@ def submodule_url(root, repo_git, source):
     if (values["path"] != path or values["branch"] != source["branch"]
             or not url.startswith("https://github.com/")
             or not valid_repo(url.removeprefix("https://github.com/").removesuffix(".git"))):
-        raise SyncError("A declared submodule needs a matching branch and public GitHub URL.")
+        raise SyncError("A declared submodule needs a matching branch and HTTPS GitHub URL.")
     return url
 
 
@@ -279,44 +294,46 @@ def apply_exports(root, repo_git, exports, gitlinks):
     return bool(records)
 
 
-def sync(root, private_repo="", key=""):
+def sync(root, env=None):
     repo_git = partial(git, root)
     if repo_git("status", "--porcelain", "--untracked-files=all", "--ignore-submodules=dirty"):
         raise SyncError("Sync requires a clean checkout and index.")
     exports = []
     gitlinks = {}
-    for source in load_sources(root, private_repo):
-        path = source.get("path")
-        is_private = "repo_env" in source
-        if source["kind"] == "submodule":
-            url = submodule_url(root, repo_git, source)
-        elif is_private:
-            if not key:
-                raise SyncError("The read-only deploy key is missing.")
-            url = f"git@github.com:{private_repo}.git"
+    env = env or {}
+    private_repos = {env[name].casefold() for name in PRIVATE_KEYS if env.get(name)}
+    private_names = {repo.rsplit("/", 1)[-1] for repo in private_repos}
+    for source in load_sources(root, env):
+        path = source["path"] if source["kind"] == "submodule" else None
+        url = submodule_url(root, repo_git, source) if path else None
+        key = None
+        if "repo_env" in source:
+            name = source["repo_env"]
+            repo = env[name]
+            if path and url.removesuffix(".git") != f"https://github.com/{repo}":
+                raise SyncError("Submodule URL does not match its private repository.")
+            url = f"git@github.com:{repo}.git"
+            key = env[PRIVATE_KEYS[name]]
         else:
-            url = f"https://github.com/{source['repo']}.git"
-        if not is_private and private_repo and private_repo.casefold() == (
-            url.removeprefix("https://github.com/").removesuffix(".git").casefold()
-        ):
-            raise SyncError("The private source requires the dedicated remote declaration.")
+            url = url or f"https://github.com/{source['repo']}.git"
+            if url.removeprefix("https://github.com/").removesuffix(".git").casefold() in private_repos:
+                raise SyncError("The private source requires its dedicated repository variable.")
         export = source.get("export")
         if export is not None:
             target = "skills/" + export["skill"]
             old = managed_files(root, repo_git, target)
-        with fetch_source(url, source["branch"], key if is_private else None) as (source_git, revision):
+        with fetch_source(url, source["branch"], key) as (source_git, revision):
             if path and indexed_paths(repo_git, path)[path][1] != revision:
                 gitlinks[path] = revision
             if export is not None:
-                exports.append((target, old, export_skill(source_git, revision, export, private_repo)))
+                exports.append((target, old, export_skill(source_git, revision, export, private_names)))
     return apply_exports(root, repo_git, exports, gitlinks)
 
 
 if __name__ == "__main__":
     try:
-        key = os.environ.pop("VOICE_LAB_DEPLOY_KEY", "")
-        private_repo = os.environ.pop("FISH_SOURCE_REPOSITORY", "")
-        changed = sync(Path(__file__).resolve().parents[1], private_repo, key)
+        env = {name: os.environ.pop(name, "") for pair in PRIVATE_KEYS.items() for name in pair}
+        changed = sync(Path(__file__).resolve().parents[1], env)
         print("Dependency updates staged." if changed else "Dependencies are current.")
     except SyncError as error:
         sys.exit(str(error))

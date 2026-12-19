@@ -1,5 +1,6 @@
 [[sources]]
-kind = "remote"
+kind = "submodule"
+path = "dependencies/modules/df-voice-lab"
 repo_env = "FISH_SOURCE_REPOSITORY"
 branch = "master"
 
@@ -8,3 +9,15 @@ skill = "fish-audio-free-api"
 source_dir = "skills/fish-audio-free-api"
 files = ["SKILL.md", "scripts/speak.py", "scripts/test_speak.py", "references/emotion-direction.md"]
 transform = "fish-env"
+
+[[sources]]
+kind = "submodule"
+path = "dependencies/modules/hackmd-realtime-cli"
+repo_env = "HACKMD_SOURCE_REPOSITORY"
+branch = "main"
+
+[sources.export]
+skill = "hackmd-realtime-crud"
+source_dir = "."
+files = ["SKILL.md", "docs/backup.md", "docs/compatibility.md"]
+transform = "hackmd-docs"

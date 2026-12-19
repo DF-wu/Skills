@@ -32,6 +32,7 @@ Prompt-only skills carry just `SKILL.md` plus `references/`.
 - `skills/filehost/`
 - `skills/fish-audio-free-api/`
 - `skills/hackmd-browser-crud/`
+- `skills/hackmd-realtime-crud/`
 - `skills/new-api-manage/`
 - `skills/nextcloud-use/`
 - `skills/qwen3-asr-tts-hf2api/`
@@ -41,8 +42,12 @@ Prompt-only skills carry just `SKILL.md` plus `references/`.
 
 ## Imported skills
 
+[HackMD Realtime](../README.md#hackmd-realtime) includes `SKILL.md` and two guides
+under `docs/`. Install `hackmd-rt` 3.0.1 separately.
+
 Install Fish Audio with `npx skills add DF-wu/Skills -s fish-audio-free-api`.
-The files are included in a standard clone or pull. If you used the old
+Both exports are included in a standard clone or pull without initializing
+the [source submodules](../dependencies/modules/). If you used the old Fish
 submodule setup, preserve your old checkout and its Git metadata, then use a
 fresh clone for the public skill. [Install and migration](../README.md#fish-audio)
 

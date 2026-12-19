@@ -32,6 +32,8 @@ jobs:
         env:
           FISH_SOURCE_REPOSITORY: ${{ secrets.FISH_SOURCE_REPOSITORY }}
           VOICE_LAB_DEPLOY_KEY: ${{ secrets.VOICE_LAB_DEPLOY_KEY }}
+          HACKMD_SOURCE_REPOSITORY: ${{ secrets.HACKMD_SOURCE_REPOSITORY }}
+          HACKMD_DEPLOY_KEY: ${{ secrets.HACKMD_DEPLOY_KEY }}
         run: python3 -I dependencies/sync.py
 
       - name: Commit changes and fast-forward master
