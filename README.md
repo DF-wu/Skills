@@ -16,7 +16,6 @@ implementation that actually does the work.
 | [`filehost`](skills/filehost/) | Publishes HTML pages, static sites and single assets as public URLs through Nextcloud raw links (`/raw/<token>`, Raw Fileserver app), with CSP presets, same-URL updates and verification. Needs `nextcloud-use`. | `scripts/filehost` |
 | [`new-api-manage`](skills/new-api-manage/) | Real operations against a [QuantumNous/new-api](https://github.com/QuantumNous/new-api) admin API — channels, tokens, users, options, models, vendors, subscriptions, deployments. | `scripts/newapi` |
 | [`web-reverse-engineering`](skills/web-reverse-engineering/) | Universal RE and anti-bot playbook: web/API/scraping, signed-parameter reversal, 补环境, JS deobfuscation and JSVMP, session mapping, mobile and mini-program RE, protocols, desktop app and binary RE, packers and VM protectors, game engines, firmware/embedded/IoT/automotive, document and format RE, traffic camouflage, TLS/HTTP and device fingerprinting, identity separation, global and Chinese anti-bot vendor identification, plus the compliance/authorization boundaries. | Python + Node templates |
-| [`hackmd-browser-crud`](skills/hackmd-browser-crud/) | Manages HackMD notes via a cookie-backed browser session, avoiding the metered public API. | `scripts/hackmd-web-cli` |
 | [`hackmd-realtime-crud`](skills/hackmd-realtime-crud/) | Reads and edits HackMD notes through the realtime protocol. | Skill and guides only. Requires external `hackmd-rt` 3.0.1. |
 | [`vits-tts-hf2api`](skills/vits-tts-hf2api/) | VITS Chinese/Japanese anime + game character TTS (804 voices — Genshin, Honkai Impact 3rd, Uma Musume, plus seiyuu lookup). | Go CLI + Python lib |
 | [`qwen3-asr-tts-hf2api`](skills/qwen3-asr-tts-hf2api/) | Qwen3 TTS and ASR through HuggingFace Spaces. | Python lib |
@@ -80,8 +79,7 @@ npx skills add DF-wu/Skills -s nextcloud-use -s filehost -g -a '*' -y
 Install `hackmd-rt` 3.0.1 separately and make sure it is on your `PATH`.
 This skill includes the [backup](skills/hackmd-realtime-crud/docs/backup.md)
 and [compatibility](skills/hackmd-realtime-crud/docs/compatibility.md) guides.
-The CLI and backup service are external. The [browser skill](skills/hackmd-browser-crud/)
-remains available independently.
+The CLI and backup service are external.
 
 ```sh
 npx skills add DF-wu/Skills -s hackmd-realtime-crud
