@@ -31,7 +31,6 @@ Prompt-only skills carry just `SKILL.md` plus `references/`.
 - `skills/df-meta-mcp/`
 - `skills/filehost/`
 - `skills/fish-audio-free-api/`
-- `skills/hackmd-browser-crud/`
 - `skills/hackmd-realtime-crud/`
 - `skills/new-api-manage/`
 - `skills/nextcloud-use/`
