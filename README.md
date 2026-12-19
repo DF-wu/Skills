@@ -17,6 +17,7 @@ implementation that actually does the work.
 | [`new-api-manage`](skills/new-api-manage/) | Real operations against a [QuantumNous/new-api](https://github.com/QuantumNous/new-api) admin API — channels, tokens, users, options, models, vendors, subscriptions, deployments. | `scripts/newapi` |
 | [`web-reverse-engineering`](skills/web-reverse-engineering/) | Universal RE and anti-bot playbook: web/API/scraping, signed-parameter reversal, 补环境, JS deobfuscation and JSVMP, session mapping, mobile and mini-program RE, protocols, desktop app and binary RE, packers and VM protectors, game engines, firmware/embedded/IoT/automotive, document and format RE, traffic camouflage, TLS/HTTP and device fingerprinting, identity separation, global and Chinese anti-bot vendor identification, plus the compliance/authorization boundaries. | Python + Node templates |
 | [`hackmd-browser-crud`](skills/hackmd-browser-crud/) | Manages HackMD notes via a cookie-backed browser session, avoiding the metered public API. | `scripts/hackmd-web-cli` |
+| [`hackmd-realtime-crud`](skills/hackmd-realtime-crud/) | Reads and edits HackMD notes through the realtime protocol. | Skill and guides only. Requires external `hackmd-rt` 3.0.1. |
 | [`vits-tts-hf2api`](skills/vits-tts-hf2api/) | VITS Chinese/Japanese anime + game character TTS (804 voices — Genshin, Honkai Impact 3rd, Uma Musume, plus seiyuu lookup). | Go CLI + Python lib |
 | [`qwen3-asr-tts-hf2api`](skills/qwen3-asr-tts-hf2api/) | Qwen3 TTS and ASR through HuggingFace Spaces. | Python lib |
 | [`fish-audio-free-api`](skills/fish-audio-free-api/) | Fish Audio free-tier character speech and offline request previews. | Python CLI |
@@ -35,6 +36,13 @@ skills/<skill-name>/
 
 Prompt-only skills carry just `SKILL.md` and `references/`.
 See [`skills/README.md`](skills/README.md) for the layout policy.
+
+## Git submodules
+
+The [module directory](dependencies/modules/) shows the pinned commits for
+Fish Audio and HackMD Realtime. Both source repositories require access.
+The exported skills are regular files included in a standard clone or pull.
+Leave submodules uninitialized to install the skills without source access.
 
 ## Deployment
 
@@ -67,6 +75,18 @@ same skills directory (then configure with `scripts/ncloud config init --url ...
 npx skills add DF-wu/Skills -s nextcloud-use -s filehost -g -a '*' -y
 ```
 
+### HackMD Realtime
+
+Install `hackmd-rt` 3.0.1 separately and make sure it is on your `PATH`.
+This skill includes the [backup](skills/hackmd-realtime-crud/docs/backup.md)
+and [compatibility](skills/hackmd-realtime-crud/docs/compatibility.md) guides.
+The CLI and backup service are external. The [browser skill](skills/hackmd-browser-crud/)
+remains available independently.
+
+```sh
+npx skills add DF-wu/Skills -s hackmd-realtime-crud
+```
+
 ### Fish Audio
 
 Install the standalone skill directly from this public repository.
@@ -79,13 +99,15 @@ A standard `git clone` or `git pull` includes the skill. Reinstall copied skills
 after pulling to refresh them. Configure `FISH_API_KEY` in your environment
 when you are ready to send requests. Offline previews work without a key.
 
-If you used the old submodule setup, keep your entire old checkout, including
+If you used the old Fish submodule setup, keep your entire old checkout, including
 its Git metadata, in a separate directory. Clone the public repository into a
 new directory and reinstall the skill from there. Keep the old checkout until
 you have recovered any local changes or unpublished commits you need.
 
-The upstream source owns edits to the imported skill. The sync overwrites
-the managed directory from its file allowlist. It runs Sundays at 03:17
+### Updating imported skills
+
+Edit Fish Audio and HackMD Realtime in their upstream repositories. The sync
+updates each gitlink and its allowlisted skill files together on Sundays at 03:17
 Asia/Taipei (Saturdays at 19:17 UTC) and can also be run manually on `master`.
 See the maintainer guide for the manifest examples, access setup, and recovery.
 [Dependency sync](dependencies/README.md)

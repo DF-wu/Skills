@@ -24,30 +24,29 @@ source_dir = "skills/example-skill"
 files = ["SKILL.md", "scripts/example.py"]
 ```
 
-For a standard public GitHub submodule, use its path as the submodule name
-and declare the same branch in Git and the manifest.
+### Private sources
 
-```sh
-git submodule add -b main https://github.com/example-org/example-repo.git dependencies/example
-```
+Fish Audio and HackMD Realtime use [pinned submodules](modules/README.md)
+with regular-file exports. Set these four Actions
+secrets before running the sync. Each repository value must be an exact
+GitHub `owner/repository` from [`.gitmodules`](../.gitmodules) without a URL
+prefix or `.git` suffix.
 
-```toml
-[[sources]]
-kind = "submodule"
-path = "dependencies/example"
-branch = "main"
+| Source | Repository secret (`repo_env`) | SSH private key secret |
+|---|---|---|
+| Fish Audio | `FISH_SOURCE_REPOSITORY` | `VOICE_LAB_DEPLOY_KEY` |
+| HackMD Realtime | `HACKMD_SOURCE_REPOSITORY` | `HACKMD_DEPLOY_KEY` |
 
-[sources.export]
-skill = "example-skill"
-source_dir = "skills/example-skill"
-files = ["SKILL.md", "scripts/example.py"]
-```
+Use a separate key pair per source. Register each public key as a read-only
+deploy key on its source repository. The workflow passes both pairs only to
+the staging step. Each `repo_env` selects its fixed key. A missing pair stops
+the run before any fetch. Every export is screened for both repository names.
 
-Omit `[sources.export]` to update only the gitlink. Review and commit the
-initial gitlink, `.gitmodules`, and declaration together. Sync stages later
-gitlink updates without touching the submodule checkout. After reviewing and
-committing an update, run `git submodule update --init -- dependencies/example`
-if you also want to update that local checkout.
+### Git submodules
+
+Use [`dependencies/modules/<slug>`](modules/README.md) for new gitlinks.
+Existing `dependencies/<slug>` paths still work. The module guide covers
+registration, optional exports, and what becomes public.
 
 ## Run and recover
 
@@ -57,14 +56,9 @@ choose **Run workflow**, and select `master`. Changes are committed as
 `github-actions[bot]` and pushed by fast-forward. An unchanged run skips the
 commit and push.
 
-For the Fish Audio source, set the Actions secrets `FISH_SOURCE_REPOSITORY`
-to its GitHub owner/repository and `VOICE_LAB_DEPLOY_KEY` to the dedicated SSH
-key. Storing the locator as a secret masks it in the Actions logs. Register
-the public key on the source repository with write access disabled.
-
 For local maintenance, use a clean checkout and run `python3 -I dependencies/sync.py`
-with Python 3.11 or newer. Supply the source variable and deploy key through an
-approved local secret loader if the private source is declared. Review the staged
+with Python 3.11 or newer. Supply the variables above through an approved
+local secret loader for each declared private source. Review the staged
 changes before committing. Run the offline sync tests with
 `python3 -B -m unittest discover -s dependencies`.
 
@@ -75,6 +69,11 @@ Review export declarations and source changes for public suitability. Automated
 screening rejects common credentials, private paths, and credential service
 identifiers. Fish Audio's credential step is always rewritten to use its
 runtime environment variable.
+
+The `hackmd-docs` transform keeps the root `SKILL.md` unchanged. It replaces
+the example restore path in `docs/backup.md` and removes the upstream revision
+and literal note ID from `docs/compatibility.md` before screening. Only these
+three files belong in the HackMD Realtime export.
 
 Missing files, changed credential instructions, and screening failures stop
 before managed files or gitlinks are changed. Inspect the source privately,
