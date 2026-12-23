@@ -27,7 +27,7 @@ Research is not implementation. Preparing a PR is not publishing it. Treat commi
 
 Proceed with requested small, reversible local work while protecting unrelated edits. Honor explicit end-to-end authority and act when stated conditions are verified; don’t ask twice. Never infer permission from access, examples, or this skill. Without authority, stop before external changes, new deployments, destructive actions, spending, or scope expansion. Continue independent authorized work.
 
-Follow controlling policy and DF’s current explicit scope together. This skill replaces neither local rules nor agent-ops. If instructions cannot both be satisfied, flag the conflict rather than silently overriding either.
+Follow controlling policy and DF’s current explicit scope together. This skill does not replace local rules. If instructions cannot both be satisfied, flag the conflict rather than silently overriding either.
 
 ### Before any UniFi contact
 
