@@ -12,6 +12,7 @@ implementation that actually does the work.
 | Skill | What it does | Ships |
 |---|---|---|
 | [`df-meta-mcp`](skills/df-meta-mcp/) | Drives the live dfmcp MetaMCP endpoint (121 tools): GitHub, TickTick, HackMD, Grok/Tavily web search, Context7 library docs, DeepWiki repo Q&A. | `scripts/dfmcp` |
+| [`df-workflow`](skills/df-workflow/) | Guides DF’s engineering and operations work from scoping through review, delivery, and verification. | Prompt-only |
 | [`nextcloud-use`](skills/nextcloud-use/) | Generic Nextcloud CLI configured entirely from env: WebDAV files, OCS shares/users/apps/search and raw links with an app password, guarded occ (docker exec, custom command or ssh), and an MCP sidecar created and loaded only on demand. | `scripts/ncloud` |
 | [`filehost`](skills/filehost/) | Publishes HTML pages, static sites and single assets as public URLs through Nextcloud raw links (`/raw/<token>`, Raw Fileserver app), with CSP presets, same-URL updates and verification. Needs `nextcloud-use`. | `scripts/filehost` |
 | [`new-api-manage`](skills/new-api-manage/) | Real operations against a [QuantumNous/new-api](https://github.com/QuantumNous/new-api) admin API — channels, tokens, users, options, models, vendors, subscriptions, deployments. | `scripts/newapi` |
