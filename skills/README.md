@@ -28,6 +28,7 @@ Prompt-only skills carry just `SKILL.md` plus `references/`.
 
 ## Current active skills
 
+- [`skills/df-delegation/`](df-delegation/)
 - `skills/df-meta-mcp/`
 - [`skills/df-workflow/`](df-workflow/)
 - `skills/filehost/`

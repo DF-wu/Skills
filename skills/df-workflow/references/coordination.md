@@ -10,9 +10,9 @@ For a real choice, give the recommendation, what improves, what gets worse, what
 
 ## Use the right execution path
 
-- Use T3 Code for DF's engineering work. Reuse a suitable active context if safe; avoid two writers in one tree. An agent already executing inside T3 should not launch another T3 chain. Prefix new Catalina dispatch titles with `[Cata. Dispt.] ` and a concrete task.
+- Use T3 Code for DF's engineering work. Reuse a suitable active context if safe; avoid two writers in one tree. Inside T3, use only explicitly authorized, bounded child delegation within the current assignment; don't launch a separate T3 chain. Prefix new Catalina dispatch titles with `[Cata. Dispt.] ` and a concrete task.
 - Resolve the current provider catalog and owner policy. Default to Catalina's dedicated Codex CLI instance and latest approved Astra at supported explicit effort. Use Claude Code for approved UI/UX or expressly authorized work, Antigravity CLI only on request. Do not infer authorization from installed access. Verify actual instance, model and effort after launch. Report route failures before switching; never silently substitute an account or provider.
-- Keep small work with one worker. Parallelize independent reading, UI inspection, test design or builds if it saves elapsed time within budget. Separate a risky writer from its reviewer and verifier. Use `catalina-agent-ops` when available for coordinated handoffs; follow its reservation rules, not ad hoc steering.
+- Keep small work with one worker. Parallelize independent reading, UI inspection, test design or builds if it saves elapsed time within budget. Separate a risky writer from its reviewer and verifier. For handoff briefs, child limits and corrections, see `df-delegation` if available. Honor existing work reservations.
 - Share only the current goal, non-goals, allowed actions, base/candidate, target, constraints, reproduction and acceptance checks. Keep independent reviewers blind to peer verdicts. On correction, update every affected worker, invalidate outdated checks and confirm superseded writers stopped before reusing their output. Resolve disagreement with a discriminating test, not a vote.
 
 ## GitHub attribution and review
