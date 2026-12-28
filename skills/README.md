@@ -30,6 +30,7 @@ Prompt-only skills carry just `SKILL.md` plus `references/`.
 
 - [`skills/df-delegation/`](df-delegation/)
 - `skills/df-meta-mcp/`
+- [`skills/df-ticktick-skill/`](df-ticktick-skill/)
 - [`skills/df-workflow/`](df-workflow/)
 - `skills/filehost/`
 - `skills/fish-audio-free-api/`

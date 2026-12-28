@@ -13,6 +13,7 @@ implementation that actually does the work.
 |---|---|---|
 | [`df-delegation`](skills/df-delegation/) | Carries context, limits, and verification steps across agent handoffs in T3 Code or Catalina Mono. | Prompt-only |
 | [`df-meta-mcp`](skills/df-meta-mcp/) | Drives the live dfmcp MetaMCP endpoint (121 tools): GitHub, TickTick, HackMD, Grok/Tavily web search, Context7 library docs, DeepWiki repo Q&A. | `scripts/dfmcp` |
+| [`df-ticktick-skill`](skills/df-ticktick-skill/) | Normalizes TickTick titles in Traditional Chinese, checks dates and duplicates, and guards writes during manual scheduling or approved triage. | Prompt-only |
 | [`df-workflow`](skills/df-workflow/) | Guides DF’s engineering and operations work from scoping through review, delivery, and verification. | Prompt-only |
 | [`nextcloud-use`](skills/nextcloud-use/) | Generic Nextcloud CLI configured entirely from env: WebDAV files, OCS shares/users/apps/search and raw links with an app password, guarded occ (docker exec, custom command or ssh), and an MCP sidecar created and loaded only on demand. | `scripts/ncloud` |
 | [`filehost`](skills/filehost/) | Publishes HTML pages, static sites and single assets as public URLs through Nextcloud raw links (`/raw/<token>`, Raw Fileserver app), with CSP presets, same-URL updates and verification. Needs `nextcloud-use`. | `scripts/filehost` |
