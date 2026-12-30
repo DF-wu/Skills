@@ -14,6 +14,10 @@ For a real choice, give the recommendation, what improves, what gets worse, what
 - Invoke `df-delegation` when available for runtime-specific handoffs, harness selection, ownership and corrections. If unavailable, keep the authorized route and scope; report any unresolved routing decision. Missing guidance grants no additional permissions.
 - Separate a risky writer from its reviewer and verifier. Resolve disagreement with a discriminating test, not a vote.
 
+### Follow through from Mono
+
+When Mono dispatches work to T3, Mono owns the follow-up through verification and reporting to the requester. Before ending the dispatch turn, establish how the result or a request for input will reach the coordinator. Recheck after every follow-up send. Use the Mono reference in `df-delegation`. If automatic return is unavailable, keep supervision explicit and report what remains pending. Close only after checking the matching work and its effects against the brief.
+
 ## GitHub attribution and review
 
 Default to `DF-wu/<repo>` including for issues, discussion, branches and staging an upstream contribution. Verify the canonical repo, remote owner, base and effective actor **inside the actual execution path** before writes. For Catalina use `Catalina-df`; verify Git author and committer separately before committing. Confirm push transport and resulting PR author. Prefer explicit `gh ... --repo OWNER/REPO` where supported. A UI may use another account. An owner-only login is a setup gap, not permission to act as DF. Use only separately authorized access grants or documented exceptions, without switching shared logins. Never use these names to impersonate a principal.
