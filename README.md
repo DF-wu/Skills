@@ -11,7 +11,7 @@ implementation that actually does the work.
 
 | Skill | What it does | Ships |
 |---|---|---|
-| [`df-delegation`](skills/df-delegation/) | Carries context, limits, and verification steps across agent handoffs in T3 Code or Catalina Mono. | Prompt-only |
+| [`df-delegation`](skills/df-delegation/) | Coordinates bounded work across hosts. Includes a [PR check collector](skills/df-delegation/references/pr-checks.md) and an optional [Skills preflight](skills/df-delegation/references/workflows.md). | Node.js, gh and optional T3 Workflow |
 | [`df-meta-mcp`](skills/df-meta-mcp/) | Drives the live dfmcp MetaMCP endpoint (121 tools): GitHub, TickTick, HackMD, Grok/Tavily web search, Context7 library docs, DeepWiki repo Q&A. | `scripts/dfmcp` |
 | [`df-ticktick-skill`](skills/df-ticktick-skill/) | Normalizes TickTick titles in Traditional Chinese, checks dates and duplicates, and guards writes during manual scheduling or approved triage. | Prompt-only |
 | [`df-workflow`](skills/df-workflow/) | Guides DF’s engineering and operations work from scoping through review, delivery, and verification. | Prompt-only |

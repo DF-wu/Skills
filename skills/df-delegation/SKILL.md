@@ -1,13 +1,14 @@
 ---
 name: df-delegation
 description: >-
-  Use when choosing a T3 harness, handing off or resuming an assignment, splitting parallel work, coordinating T3 Code children, or correcting a running delegation. Works directly in T3 Code, from Catalina Mono, or as a delegated worker. Skip ordinary questions and simple solo tasks.
+  Use when handing off or resuming an assignment across hosts, choosing a T3 harness or durable verification batch, splitting parallel work, or correcting a running delegation. Skip ordinary questions and simple solo tasks.
 ---
 
 # Delegate within the assignment
 
 Choose the entry for your current runtime. Use the assignment, not the thread title, to identify who owns the result.
 
+- **Standalone CLI or other host:** use its own supported tools, supervision and reply channel within its authority. Work directly if possible. Report an unmet route or review requirement.
 - **[Catalina Mono](references/mono.md):** handle native work or send an engineering unit to T3.
 - **[T3 Code](references/t3.md):** if DF is working directly with you, coordinate and reply here. If another agent assigned the task, own only that subtree and return to the sender. Neither path needs Mono instructions.
 
@@ -23,9 +24,16 @@ Carry explicit constraints across every hop, including no delegation, model pins
 
 Keep one coordinator per unit and one writer per target, including owner edits. Check active work and the actual workspace. Don't duplicate work except for purposeful independent checks.
 
+## Coordinate changing work
+
+1. Pin the target, candidate, expected checks, evidence, stopping point and time or repair budget. Choose one owner and one return path per unit. Handle a small task directly.
+2. Branch on known states in code. Use a supported local command such as the [PR check collector](references/pr-checks.md). An existing Mono workflow can combine independent project results. Use a native T3 Workflow when replay across interruptions warrants it and Labs is available. The [Skills preflight](references/workflows.md) applies only to its named paths.
+3. Keep pending observations inside the wait. Supervise it through the host's supported job or watch. Record its receipt and who follows up by when. On loss, reconcile the job and current target before resuming. Return one result per batch or surface a decision that cannot wait.
+4. Call a worker for diagnosis, implementation or independent judgment. Give confirmed defects to the same writer within budget. Recheck the new candidate, including fresh independent review where required. Stop on drift, exhausted budget, missing authority or an unresolved decision. Report verified effects and remaining gates to the original caller.
+
 ## Deliberate handoffs
 
-In Mono and T3, use these six fields in order for every deliberate handoff, including follow-ups, nested tasks and corrections. Keep values brief but self-contained. Skip the form for solo work.
+Across hosts, use these six fields in order for every deliberate handoff, including follow-ups, nested tasks and corrections. Keep values brief but self-contained. Skip the form for solo work.
 
 ```text
 Task: What to accomplish and why.

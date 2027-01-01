@@ -10,9 +10,15 @@ For a real choice, give the recommendation, what improves, what gets worse, what
 
 ## Use the right execution path
 
-- Use T3 Code for DF's engineering work. Prefix new Catalina dispatch titles with `[Cata. Dispt.] ` and a concrete task. Honor existing work reservations.
+Honor existing reservations and explicit route pins. When a required route is unavailable, report the gap and continue only independent authorized work.
+
+- In a standalone CLI or another host, use its supported tools, permissions and return channel. No bridge is required.
+- In standalone T3, coordinate and reply in DF's thread. In delegated T3, own the assigned unit through validation, required fresh review, repair and recheck. Return one verified outcome or an actionable blocker to the sender.
+- From Catalina Mono, cross into T3 once for a bounded engineering unit. Prefix new Catalina dispatch titles with `[Cata. Dispt.] ` and a concrete task. Mono owns the integration and reply.
 - Invoke `df-delegation` when available for runtime-specific handoffs, harness selection, ownership and corrections. If unavailable, keep the authorized route and scope; report any unresolved routing decision. Missing guidance grants no additional permissions.
 - Separate a risky writer from its reviewer and verifier. Resolve disagreement with a discriminating test, not a vote.
+
+For changing PRs, use the host's supported watch or the `df-delegation` PR collector when permitted. Keep status changes inside code and wake the owner for a result, exception or decision. Verify review and CI separately against the exact candidate.
 
 ### Follow through from Mono
 
