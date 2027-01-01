@@ -42,7 +42,7 @@ Check the effective capabilities before dispatch. Never assume `restricted` mean
 
 ## Send an engineering unit to T3
 
-Continue a safe existing assignment; start fresh for independent review. For a new launch, check authority, project, workspace and [harness routing](harness-routing.md). Plan the [return path](#return-to-mono) before dispatch.
+Dispatch the outcome with its checks, required independent review, repair limits and stopping point. Let the T3 owner coordinate that work. Avoid a new send for each phase. Continue a safe existing assignment and start fresh for independent review. For a new launch, check authority, project, workspace and [harness routing](harness-routing.md). Plan the [return path](#return-to-mono) before dispatch.
 
 ### CLI
 
@@ -63,6 +63,12 @@ t3 thread configure "$thread" --json
 `configure` without change flags reads the selection. Verify provider, model, options, effort, workspace, state and latest owner input. Accept only the matching project, thread, turn and artifact, not the latest reply by default. If uncertain, check `t3 thread list --project "$project" --json` by task, revision and launch time. Follow [T3 recovery](t3.md#recovery) before retrying. Don't assume the CLI exposes in-thread child APIs.
 
 ## Return to Mono
+
+Choose one watch for the actual outer assignment. When T3 owns a thread with an internal workflow, watch the thread and let its owner collect the workflow. For a standalone [workflow run](workflows.md), use the workflow receipt only. Check `find_tools` and verify the deployed contract and target server first. Use `plugin_t3_completion_watch_workflow({runId})` only if confirmed available for that workflow run. Verify the job, reconcile interruptions against the same run and inspect the matching result before accepting a wake. Without this plugin use the bounded workflow collector or explicit supervision. Never feed a workflow ID to a thread wait or attach.
+
+Both `await` and `service` can cost a coordinator turn when the result arrives. Avoid progress wakes. A quiet session proves nothing about completion.
+
+### Thread runs
 
 T3's `notifyOnCompletion` can wake a T3 caller. External Mono callers need their own return path. Check for the optional `plugin_t3_completion_attach` with `find_tools` in the originating session. Never assume installation or promise a wake.
 

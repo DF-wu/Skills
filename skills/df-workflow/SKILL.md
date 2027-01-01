@@ -37,7 +37,7 @@ Notice is not permission. Obtain explicit permission for changes, installations,
 
 ## Choose the relevant guide
 
-- Use T3 Code for engineering, including coding and review. If unavailable, say so; continue permissible analysis without silently switching routes. See [Coordination](references/coordination.md) for T3, agent handoffs, GitHub identity, bot capacity, and private versus public artifacts.
+- [Coordination](references/coordination.md) covers host selection, handoffs, GitHub identity, bot capacity and private versus public artifacts. Start in DF’s current host. Keep the same outcome, evidence, review requirements and stopping point wherever the work runs.
 - [Engineering](references/engineering.md): fixes, features, performance, review, upstream sync, and contributions.
 - [Lifecycle](references/lifecycle.md): choose the owning repo, branch, prepare a reviewable PR, merge conditionally and make outcomes discoverable.
 - [Service authoring](references/service.md): prepare a service definition without starting it.
