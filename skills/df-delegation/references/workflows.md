@@ -2,7 +2,7 @@
 
 Use direct checks for a short local task. Use a [T3 Workflow](https://t3.codes/docs/workflows) when a batch needs a durable receipt, restart recovery or a handoff. Keep decisions with the owner. A passing preflight means **ready for review**. It never authorizes a change, release or deployment.
 
-This example compares two committed snapshots. It checks that base is an ancestor of head, that the net diff is nonempty and stays inside `skills/df-workflow/`, `skills/df-delegation/` and the root `README.md`, and that Git's `diff-tree --check` passes. Renames count as deletion and addition. It cannot assess content, intermediate commits, uncommitted edits or the current remote tip. Verify the repo, actual base and candidate separately. Use a different check for a narrower scope.
+This example compares two committed snapshots. It checks that base is an ancestor of head, that the net diff is nonempty and stays inside `skills/df-workflow/`, `skills/df-delegation/` and the root `README.md`, and that Git's `diff-tree --check` passes. A failed ancestry check ends the batch early. Renames count as deletion and addition, and ignored submodule pointers still count. It cannot assess content, intermediate commits, uncommitted edits or the current remote tip. Verify the repo, actual base and candidate separately. Use a different check for a narrower scope.
 
 ## Choose one path
 

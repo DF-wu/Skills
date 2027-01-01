@@ -71,10 +71,19 @@ with tempfile.TemporaryDirectory() as directory:
     env = {"HOME": directory, "T3CODE_HOME": str(data), "PATH": f"{root}:/usr/bin:/bin"}
     assert call("t3", "--version") == "t3 v0.1.18"
     git("init", "-q")
+    (repo / ".gitmodules").write_text('[submodule "other"]\n    path = other\n')
+    git("config", "submodule.other.ignore", "all")
     base = commit("original\n")
     good = commit("updated\n")
+    blob = git("rev-parse", "HEAD:skills/df-workflow/SKILL.md")
+    git("update-index", "--add", "--cacheinfo", f"160000,{base},other")
+    git("commit", "-qm", "outside gitlink")
+    link = git("rev-parse", "HEAD")
     bad = commit("bad \n", "outside")
     direct = verify(good)
+    assert verify(link, code=1)["issues"] == ["inspect 1 out-of-scope paths"]
+    noncommit = verify(blob, code=1)
+    assert noncommit["issues"] == ["use commit objects"]
     held = verify(bad, code=1)
     assert direct == dict(base=base, head=good, action="review", issues=[])
     assert held["action"] == "hold" and len(held["issues"]) == 2
@@ -109,11 +118,22 @@ with tempfile.TemporaryDirectory() as directory:
         assert workflow("show", run) == before and len(workflow("list")) == 1
         verify(bad, "--watch", run, code=2)
         assert verify(bad, "--workflow", code=1) == held
+        assert verify(blob, "--workflow", code=1) == noncommit
         malformed = workflow("start", "df-skills-review", "--key", "invalid",
                              "--input", json.dumps(dict(base=base, head="HEAD")))["run"]
-        assert workflow("show", malformed["runId"])["run"]["status"] == "stopped"
+        for _ in range(4):
+            if malformed["status"] != "running":
+                break
+            malformed = workflow("show", malformed["runId"])["run"]
+        assert malformed["status"] == "stopped"
         for row in workflow("list"):
             steps = workflow("show", row["runId"])["steps"]
             assert all(s["threadId"] is None and s["kind"] in ("step", "queue") for s in steps)
             trace = [(s["name"], s["attempts"]) for s in steps if s["kind"] == "step"]
+            expected = []
+            if row["status"] == "completed":
+                expected = ["ancestry"]
+                if row["result"]["head"] != blob:
+                    expected += ["scope", "whitespace"]
+            assert [name for name, _ in trace] == expected
             print(row["runId"], row["status"], row["result"], trace)

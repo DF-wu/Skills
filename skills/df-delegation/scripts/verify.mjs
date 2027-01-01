@@ -17,7 +17,11 @@ async function verify() {
   }
   if (mode === undefined) {
     const results = [];
-    for (const check of Object.values(checks(base, head))) results.push(await check());
+    for (const [name, check] of Object.entries(checks(base, head))) {
+      const issue = await check();
+      results.push(issue);
+      if (name === "ancestry" && issue) break;
+    }
     return verdict(base, head, results);
   }
   if (mode !== "--workflow" && mode !== "--watch") throw new Error("Unknown mode");

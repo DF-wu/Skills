@@ -27,7 +27,7 @@ export function checks(base, head, gitDir) {
     }
   }
 
-  const diff = ["diff-tree", "-r", "--no-renames", "--no-ext-diff", "--no-textconv"];
+  const diff = ["diff-tree", "-r", "--ignore-submodules=none", "--no-renames", "--no-ext-diff", "--no-textconv"];
   return {
     async ancestry() {
       for (const id of [base, head]) {

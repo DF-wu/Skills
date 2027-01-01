@@ -17,7 +17,9 @@ T3.workflow(
     }
     const results = [];
     for (const [name, check] of Object.entries(checks(base, head, gitDir))) {
-      results.push(yield* T3.step(name, { returns: Schema.String }, Effect.tryPromise(check)));
+      const issue = yield* T3.step(name, { returns: Schema.String }, Effect.tryPromise(check));
+      results.push(issue);
+      if (name === "ancestry" && issue) break;
     }
     return verdict(base, head, results);
   }),
