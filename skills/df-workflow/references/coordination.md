@@ -18,6 +18,8 @@ Honor existing reservations and explicit route pins. When a required route is un
 - Invoke `df-delegation` when available for runtime-specific handoffs, harness selection, ownership and corrections. If unavailable, keep the authorized route and scope; report any unresolved routing decision. Missing guidance grants no additional permissions.
 - Separate a risky writer from its reviewer and verifier. Resolve disagreement with a discriminating test, not a vote.
 
+For changing PRs, use the host's supported watch or the `df-delegation` PR collector when permitted. Keep status changes inside code and wake the owner for a result, exception or decision. Verify review and CI separately against the exact candidate.
+
 ### Follow through from Mono
 
 When Mono dispatches work to T3, Mono owns the follow-up through verification and reporting to the requester. Before ending the dispatch turn, establish how the result or a request for input will reach the coordinator. Recheck after every follow-up send. Use the Mono reference in `df-delegation`. If automatic return is unavailable, keep supervision explicit and report what remains pending. Close only after checking the matching work and its effects against the brief.
