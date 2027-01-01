@@ -111,7 +111,10 @@ export async function collect([target, pr, head, ...expected], run = execFileSyn
   }
 }
 
-if (import.meta.main) {
+if (import.meta.main === undefined) {
+  console.log(JSON.stringify({ hold: "use-node-24.2-or-newer" }));
+  process.exitCode = 1;
+} else if (import.meta.main) {
   const result = await collect(process.argv.slice(2));
   console.log(JSON.stringify(result));
   if (result.hold) process.exitCode = 1;
