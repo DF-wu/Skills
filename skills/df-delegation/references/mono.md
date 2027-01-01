@@ -1,6 +1,10 @@
 # Working from Catalina Mono
 
-Use a narrow native delegate for separable analysis of supplied evidence and an existing workflow for repeatable checks. Send repository implementation, code review, tests or persistent engineering work to T3. Keep responsibility for integrating the result; don't duplicate the delegated work.
+Keep integration and the reply in Mono without duplicating delegated work. Honor pins, reservations, pre-contact requirements and independent review. Send repository implementation, code review, project tests and persistent engineering work to T3 regardless of size. Explaining a supplied patch can stay here. Reviewing it for defects goes to T3 even without write access.
+
+For an open investigation, take the cheapest authorized read that could change the diagnosis. For an assessment, report what the evidence supports and stop before intervention. If proof requires a project reproduction, send the dependent steps together to one T3 owner. A request to reproduce ends before repair.
+
+Use direct tools or an existing workflow for predictable checks. Consider a narrow native delegate for separable analysis of supplied evidence when independent judgment or context isolation justifies the overhead.
 
 ## Optional native profiles (config v3)
 
@@ -42,7 +46,9 @@ Check the effective capabilities before dispatch. Never assume `restricted` mean
 
 ## Send an engineering unit to T3
 
-Dispatch the outcome with its checks, required independent review, repair limits and stopping point. Let the T3 owner coordinate that work. Avoid a new send for each phase. Continue a safe existing assignment and start fresh for independent review. For a new launch, check authority, project, workspace and [harness routing](harness-routing.md). Plan the [return path](#return-to-mono) before dispatch.
+Before sending, verify authority to delegate, access to the required state and tools, and the [return path](#return-to-mono) for results or questions. If blocked, identify the missing prerequisite and continue only independent authorized work. In the brief's `Context`, name the remaining evidence gap and what T3 supplies. Preserve action limits in `Constraints` and name the receiving coordinator in `Return`.
+
+Dispatch the outcome with its checks, required independent review, repair limits and stopping point. Let the T3 owner coordinate that work. Avoid a new send for each phase. Continue a safe existing assignment and start fresh for independent review. For a new launch, check project, workspace and [harness routing](harness-routing.md).
 
 ### CLI
 
@@ -80,3 +86,5 @@ T3's `notifyOnCompletion` can wake a T3 caller. External Mono callers need their
 **Recovery.** A Core restart before attach leaves no job or wake. An interrupted watch becomes `lost`. Check `job` list and T3 state first. If still needed and no watch is active, reattach the existing receipt with a new tool call, including after timeout. Never relaunch or resend to recover a wait. If recovery lacks an authenticated message reference, wait for a fresh authorized turn in the same session.
 
 **Fallback without the plugin.** Use a bounded `t3_thread_wait` for the exact run with `untilDelegatedWorkSettled: true` when available. For longer work, prefer an authorized supervised background job that can wait on that receipt. Use `service` for a later turn only if the wait works after the request ends, or `await` to keep the request open. Confirm job status and check the matching T3 run for failure, pending input or completion as above. If the wait expires or supervision is unavailable, name who will check next and when, or report the gap as a blocker. Keep unfinished work pending. Do not poll from the model or rely on Heartbeat as the primary return path.
+
+For maintainers revising these rules only, see the [routing evidence and evaluation cases](routing-authoring.md).

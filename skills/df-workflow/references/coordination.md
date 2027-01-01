@@ -10,11 +10,15 @@ For a real choice, give the recommendation, what improves, what gets worse, what
 
 ## Use the right execution path
 
-Honor existing reservations and explicit route pins. When a required route is unavailable, report the gap and continue only independent authorized work.
+Honor pre-contact rules, route pins, reservations and required independent review first. Check authority for each action separately. If a required route or permission is missing, report the gap and continue only independent authorized work.
+
+Choose where to work by the proof DF needs. When the cause is unclear, start with the cheapest authorized read that could distinguish explanations. A running build can settle a version question. Proving a regression may require the exact checkout and test runner. Stay in the current host when it can supply the evidence within the rules below.
+
+Choose how to work separately. Keep dependent steps with one owner, batch predictable checks in code and split judgment only when the results can be checked and combined at reasonable cost. Make this choice in the current turn without a separate classifier call.
 
 - In a standalone CLI or another host, use its supported tools, permissions and return channel. No bridge is required.
 - In standalone T3, coordinate and reply in DF's thread. In delegated T3, own the assigned unit through validation, required fresh review, repair and recheck. Return one verified outcome or an actionable blocker to the sender.
-- From Catalina Mono, cross into T3 once for a bounded engineering unit. Prefix new Catalina dispatch titles with `[Cata. Dispt.] ` and a concrete task. Mono owns the integration and reply.
+- From Catalina Mono, send repository implementation, code review, project tests and persistent engineering work to T3 as one bounded unit, even for a one-line edit. Prefix new Catalina dispatch titles with `[Cata. Dispt.] ` and a concrete task. Mono owns the integration and reply.
 - Invoke `df-delegation` when available for runtime-specific handoffs, harness selection, ownership and corrections. If unavailable, keep the authorized route and scope; report any unresolved routing decision. Missing guidance grants no additional permissions.
 - Separate a risky writer from its reviewer and verifier. Resolve disagreement with a discriminating test, not a vote.
 
