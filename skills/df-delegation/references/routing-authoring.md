@@ -1,6 +1,6 @@
 # Routing evidence for skill authors
 
-Maintainer appendix for revising [Mono routing](mono.md) and testing its boundaries. Skip during assignments. The examples describe hypothetical requests and grant no authority.
+This appendix is for maintainers who write routing policy across platforms. Use [Mono routing](mono.md) as one example. When adapting the cases, substitute the target platform's ownership, permission and return rules. Skip during assignments. The hypothetical requests grant no authority.
 
 ## What the evidence supports
 
@@ -12,6 +12,9 @@ Maintainer appendix for revising [Mono routing](mono.md) and testing its boundar
 
 **Design guidance and limits**
 
+- [GitHub's delegation guide](https://docs.github.com/en/copilot/concepts/agent-capabilities/choosing-and-delegating-agent-work/delegating-and-parallelizing-work-with-agents) suggests comparing the time saved by parallel work with the time spent briefing workers, reconciling results and verifying the whole. Sequential dependencies can erase the savings, and even a faster run may use more credits.
+- [LangChain's multi-agent guide](https://docs.langchain.com/oss/python/langchain/multi-agent) distinguishes adding tools or loading skills in the current conversation from giving a worker separate context. Keep shared decisions in one conversation when only a capability is missing. Isolating bulky evidence can help, but repeated requests may pay the setup cost again.
+- [Claude Code best practices](https://code.claude.com/docs/en/best-practices) distinguish instructions that guide judgment from controls the runtime enforces. For a mandatory restriction, verify the target host's permission rules or blocking hooks. A sentence in a skill cannot guarantee enforcement.
 - [Google SRE](https://sre.google/sre-book/effective-troubleshooting/) motivates a cheap observation that could overturn a diagnosis. A plausible explanation still leaves a controlled reproduction unproven.
 - [OpenAI's practical guide](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/) distinguishes manager-led synthesis from transferring responsibility. [Anthropic's workflow patterns](https://www.anthropic.com/engineering/building-effective-agents) and [Stripe's coding pipeline](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2) suggest putting known transitions in code. None establishes that another classifier call pays for itself here.
 - [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) illustrate context isolation and its startup cost. [Codex subagents](https://developers.openai.com/codex/subagents/) highlight parallel investigation and conflicting edits. Check actual runtime permissions and writer reservations separately. Product features cannot authorize an action.
