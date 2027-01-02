@@ -1,6 +1,6 @@
 # Routing evidence for skill authors
 
-This appendix is for maintainers who write routing policy across platforms. Use [Mono routing](mono.md) as one example. When adapting the cases, substitute the target platform's ownership, permission and return rules. Skip during assignments. The hypothetical requests grant no authority.
+This appendix is for maintainers who write routing policy across platforms. Use [Mono routing](mono.md) as one example. When adapting the cases, substitute the target platform's ownership, permission and return rules. Skip during assignments. The hypothetical requests grant no authority. For wake limits, recovery and plugin gaps, see the [Mono and T3 return-path evidence](return-path-evidence.md).
 
 ## What the evidence supports
 
