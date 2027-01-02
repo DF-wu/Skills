@@ -26,7 +26,7 @@ For changing PRs, use the host's supported watch or the `df-delegation` PR colle
 
 ### Follow through from Mono
 
-When Mono dispatches work to T3, Mono owns the follow-up through verification and reporting to the requester. Before ending the dispatch turn, establish how the result or a request for input will reach the coordinator. Recheck after every follow-up send. Use the Mono reference in `df-delegation`. If automatic return is unavailable, keep supervision explicit and report what remains pending. Close only after checking the matching work and its effects against the brief.
+When Mono dispatches work to T3, Mono owns the follow-up through verification and reporting to the requester. Before ending the dispatch turn, establish how the result or a request for input will reach the coordinator. Recheck after every follow-up send. Use the Mono reference in `df-delegation`. Watch the outer assignment once and let T3 supervise its own children. A missing wake is a reason to check the exact run, never to start the work again. If automatic return is unavailable, keep supervision explicit and report what remains pending. Close only after checking the matching work and its effects against the brief.
 
 ## GitHub attribution and review
 
